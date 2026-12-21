@@ -1,0 +1,20 @@
+package com.openclassrooms.mddapi.services;
+
+import com.openclassrooms.mddapi.models.User;
+import com.openclassrooms.mddapi.repository.UserRepository;
+import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+
+@Data
+@Service
+public class UserService {
+    @Autowired
+    private final UserRepository userRepository;
+
+    public User getUserById(final Integer id){
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+    }
+}
