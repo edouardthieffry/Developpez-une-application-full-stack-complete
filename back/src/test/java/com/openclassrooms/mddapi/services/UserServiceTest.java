@@ -34,7 +34,7 @@ public class UserServiceTest {
     User result = userService.getUserById(1);
 
     Assertions.assertNotNull(result);
-    Assertions.assertEquals("except to be John", result.getUsername(), user.getUsername());
+    Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
     Assertions.assertEquals("john@mdd.com", result.getEmail(),user.getEmail());
 
     verify(userRepository).findById(1);
@@ -63,7 +63,7 @@ public class UserServiceTest {
     User result = userService.createUser(user);
 
     Assertions.assertNotNull(result);
-    Assertions.assertEquals("John", result.getUsername());
+    Assertions.assertEquals("John Smith", result.getUsername());
 
     verify(userRepository, times(1)).save(user);
   }
@@ -92,5 +92,15 @@ public class UserServiceTest {
     Assertions.assertThrows(RuntimeException.class, () -> {
       userService.getUserByEmail("unknown@gmail.com");
     });
+  }
+
+  @Test
+  void shouldDeleteUserSuccessfully() {
+
+    when(userRepository.existsById(1)).thenReturn(true);
+
+    userService.deleteUser(1);
+
+    verify(userRepository, times(1)).deleteById(1);
   }
 }
