@@ -1,7 +1,5 @@
 package com.openclassrooms.mddapi.services;
 
-import com.openclassrooms.mddapi.models.Post;
-import com.openclassrooms.mddapi.models.User;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -12,6 +10,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.openclassrooms.mddapi.models.Comment;
 
@@ -43,19 +43,17 @@ public class CommentServiceTest {
     }
 
     @Test
-    void shouldCreateCommentSuccessfully(){
+    void shouldCreateCommentSuccessfully() {
         Comment comment = new Comment();
-        comment.setId(1);
-        comment.setContent("content");
-        comment.setAuthor(new User());
-        comment.setPost(new Post());
-        comment.setCreatedAt(LocalDateTime.now());
+        Comment savedComment = new Comment();
+        savedComment.setId(1);
 
-        when(commentRepository.save(comment)).thenReturn(comment);
+        when(commentRepository.save(comment)).thenReturn(savedComment);
 
         Comment result = commentService.createComment(comment);
 
-        Assertions.assertEquals(1,result.getId());
-        Assertions.assertSame(comment, result);
+        verify(commentRepository).save(comment);
+        Assertions.assertSame(savedComment, result);
+        Assertions.assertEquals(1, result.getId());
     }
 }
