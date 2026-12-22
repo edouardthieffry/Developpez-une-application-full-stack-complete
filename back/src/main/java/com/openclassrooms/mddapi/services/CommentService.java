@@ -18,4 +18,8 @@ public class CommentService {
     public List<Comment> getCommentByPostId(Integer id){
         return commentRepository.findAllByPostId(id);
     }
+
+    public Comment createComment(Comment comment){
+        return commentRepository.save(comment);
+    }
 }

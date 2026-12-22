@@ -80,7 +80,8 @@ public class UserServiceTest {
 
     User result = userService.getUserByEmail("john@gmail.com");
 
-    Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
+    Assertions.assertEquals("John Smith", result.getUsername());
+    Assertions.assertSame(result,user);
   }
 
   @Test
