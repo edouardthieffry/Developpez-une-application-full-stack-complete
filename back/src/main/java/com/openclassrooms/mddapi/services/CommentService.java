@@ -16,6 +16,6 @@ public class CommentService {
     private final CommentRepository commentRepository;
 
     public List<Comment> getCommentByPostId(Integer id){
-        return commentRepository.get;
+        return commentRepository.findAllByPostId(id);
     }
 }
