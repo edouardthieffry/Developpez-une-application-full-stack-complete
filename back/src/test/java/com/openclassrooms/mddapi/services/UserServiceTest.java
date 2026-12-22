@@ -67,5 +67,19 @@ public class UserServiceTest {
 
     verify(userRepository, times(1)).save(user);
   }
+  @Test
+  void shouldReturnUserWhenEmailExists() {
 
+    User user = new User();
+    user.setEmail("john@mdd.com");
+    user.setUsername("John Smith");
+    user.setPassword("test!password");
+
+    when(userRepository.findByEmail("john@gmail.com"))
+            .thenReturn(Optional.of(user));
+
+    User result = userService.getUserByEmail("john@gmail.com");
+
+    Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
+  }
 }
