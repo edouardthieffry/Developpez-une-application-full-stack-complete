@@ -82,4 +82,15 @@ public class UserServiceTest {
 
     Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
   }
+
+  @Test
+  void shouldThrowExceptionWhenEmailDoesNotExist() {
+
+    when(userRepository.findByEmail("unknown@gmail.com"))
+            .thenReturn(Optional.empty());
+
+    Assertions.assertThrows(RuntimeException.class, () -> {
+      userService.getUserByEmail("unknown@gmail.com");
+    });
+  }
 }
