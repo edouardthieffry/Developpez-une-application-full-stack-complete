@@ -70,6 +70,7 @@ public class PostService {
         return postMapper.toCommentDto(savedComment);
     }
 
+    /** Returns posts for the authenticated user's subscribed subjects in the requested order. */
     public List<FeedItemResponse> getFeed(Sort.Direction direction) {
         User user = userService.getAuthenticatedUser();
         List<Subject> subscriptions = user.getSubjects();
