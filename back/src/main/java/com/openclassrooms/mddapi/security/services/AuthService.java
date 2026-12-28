@@ -5,6 +5,8 @@ import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
 import com.openclassrooms.mddapi.dto.UserResponse;
 import com.openclassrooms.mddapi.models.User;
+import com.openclassrooms.mddapi.exceptions.EmailAlreadyUsedException;
+import com.openclassrooms.mddapi.exceptions.InvalidCredentialsException;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +21,7 @@ public class AuthService {
 
     public AuthResponse register(RegisterRequest request){
         if (userRepository.existsByEmail(request.getEmail())){
-            /* TODO Throw error*/
+            throw new EmailAlreadyUsedException("Cette adresse e-mail est déjà utilisée.");
         }
         User newUser = new User();
         newUser.setEmail(request.getEmail());
@@ -32,9 +34,9 @@ public class AuthService {
     }
     public AuthResponse login(LoginRequest request){
         User loginUser = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Adresse e-mail ou mot de passe incorrect."));
+                .orElseThrow(InvalidCredentialsException::new);
         if (!passwordEncoder.matches(request.getPassword(),loginUser.getPassword())){
-            throw new RuntimeException("Adresse e-mail ou mot de passe incorrect.");
+            throw new InvalidCredentialsException();
         }
         String token = jwtService.generateToken(loginUser.getEmail());
         return AuthResponse.builder().token(token).build();

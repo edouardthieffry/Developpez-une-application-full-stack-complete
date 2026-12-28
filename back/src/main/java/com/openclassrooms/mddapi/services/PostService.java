@@ -1,6 +1,7 @@
 package com.openclassrooms.mddapi.services;
 
 import com.openclassrooms.mddapi.models.Post;
+import com.openclassrooms.mddapi.exceptions.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,6 @@ public class PostService {
 
     public Post getPostById(Integer id){
         return postRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Post introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Post introuvable."));
     }
 }

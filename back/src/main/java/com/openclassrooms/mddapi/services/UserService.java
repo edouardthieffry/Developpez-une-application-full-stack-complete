@@ -2,15 +2,15 @@ package com.openclassrooms.mddapi.services;
 
 import com.openclassrooms.mddapi.dto.UserResponse;
 import com.openclassrooms.mddapi.dto.UserUpdateRequest;
+import com.openclassrooms.mddapi.exceptions.EmailAlreadyUsedException;
+import com.openclassrooms.mddapi.exceptions.ResourceNotFoundException;
 import com.openclassrooms.mddapi.models.User;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 
 @Data
@@ -22,7 +22,7 @@ public class UserService {
 
     public User getUserById(final Integer id){
         return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
     }
 
     public User createUser(User user){
@@ -31,12 +31,12 @@ public class UserService {
 
     public User getUserByEmail(String email){
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
     }
 
     public void deleteUser(Integer id) {
         if (!userRepository.existsById(id)) {
-            throw new RuntimeException("User not found");
+            throw new ResourceNotFoundException("Utilisateur introuvable.");
         }
         userRepository.deleteById(id);
     }
@@ -58,10 +58,7 @@ public class UserService {
                 !dto.getEmail().equals(user.getEmail())) {
 
             if (userRepository.existsByEmail(dto.getEmail())) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "The email is already used."
-                );
+                throw new EmailAlreadyUsedException("Cette adresse e-mail est déjà utilisée.");
             }
             user.setEmail(dto.getEmail());
         }
@@ -79,10 +76,7 @@ public class UserService {
         Integer userId = Integer.valueOf(userIdStr);
 
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "User not found"
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur authentifié introuvable."));
     }
 
     private UserResponse mapToUserResponse(User user) {
