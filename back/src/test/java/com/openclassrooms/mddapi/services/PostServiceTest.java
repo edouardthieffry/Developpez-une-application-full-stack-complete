@@ -1,5 +1,6 @@
 package com.openclassrooms.mddapi.services;
 
+import com.openclassrooms.mddapi.dto.PostResponse;
 import com.openclassrooms.mddapi.models.Post;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import org.junit.jupiter.api.Assertions;
@@ -31,7 +32,7 @@ public class PostServiceTest {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         when(postRepository.findAll(sort)).thenReturn(expected);
 
-        List<Post> actual = postService.getAllPosts(Sort.Direction.DESC);
+        List<PostResponse> actual = postService.getAllPosts(Sort.Direction.DESC);
 
         Assertions.assertEquals(expected, actual);
         verify(postRepository).findAll(sort);
@@ -42,7 +43,7 @@ public class PostServiceTest {
         Post expected = new Post();
         when(postRepository.findById(1)).thenReturn(Optional.of(expected));
 
-        Post actual = postService.getPostById(1);
+        PostResponse actual = postService.getPostById(1);
 
         Assertions.assertSame(expected, actual);
         verify(postRepository).findById(1);
