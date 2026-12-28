@@ -1,5 +1,6 @@
 package com.openclassrooms.mddapi.security.services;
 
+import com.github.dockerjava.api.exception.UnauthorizedException;
 import com.openclassrooms.mddapi.dto.AuthResponse;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
