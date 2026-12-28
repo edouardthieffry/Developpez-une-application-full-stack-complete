@@ -39,8 +39,4 @@ public class AuthService {
         String token = jwtService.generateToken(loginUser.getEmail());
         return AuthResponse.builder().token(token).build();
     }
-    public UserResponse getUser(String email){
-        User getUser = userRepository.findByEmail(email).orElseThrow(()-> new RuntimeException("User not found"));;
-        return UserResponse.from(getUser);
-    }
 }
