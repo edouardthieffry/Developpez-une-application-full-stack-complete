@@ -3,7 +3,6 @@ package com.openclassrooms.mddapi.security.services;
 import com.openclassrooms.mddapi.dto.AuthResponse;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
-import com.openclassrooms.mddapi.dto.UserResponse;
 import com.openclassrooms.mddapi.models.User;
 import com.openclassrooms.mddapi.exceptions.EmailAlreadyUsedException;
 import com.openclassrooms.mddapi.exceptions.InvalidCredentialsException;
@@ -12,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+/** Handles account registration and credential authentication. */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -19,6 +19,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JWTService jwtService;
 
+    /** Creates a user, stores the encoded password, and returns a JWT. */
     public AuthResponse register(RegisterRequest request){
         if (userRepository.existsByEmail(request.getEmail())){
             throw new EmailAlreadyUsedException("Cette adresse e-mail est déjà utilisée.");
@@ -32,6 +33,7 @@ public class AuthService {
         String token = jwtService.generateToken(newUser.getEmail());
         return new AuthResponse(token);
     }
+    /** Validates the supplied credentials and returns a JWT on success. */
     public AuthResponse login(LoginRequest request){
         User loginUser = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(InvalidCredentialsException::new);
