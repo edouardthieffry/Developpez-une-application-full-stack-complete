@@ -1,7 +1,13 @@
 package com.openclassrooms.mddapi.services;
 
 import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.dto.CommentRequest;
+import com.openclassrooms.mddapi.dto.CommentResponse;
+import com.openclassrooms.mddapi.mappers.PostMapper;
+import com.openclassrooms.mddapi.models.Comment;
 import com.openclassrooms.mddapi.models.Post;
+import com.openclassrooms.mddapi.models.User;
+import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -10,17 +16,29 @@ import org.springframework.data.domain.Sort;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.any;
 
 @ExtendWith(MockitoExtension.class)
 public class PostServiceTest {
     @Mock
     private PostRepository postRepository;
+
+    @Mock
+    private PostMapper postMapper;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private CommentRepository commentRepository;
 
     @InjectMocks
     private PostService postService;
@@ -29,23 +47,27 @@ public class PostServiceTest {
     void shouldReturnAllPostsSortedByCreatedAtInRequestedDirection() {
         Post post = new Post();
         List<Post> expected = List.of(post);
+        PostResponse postResponse = PostResponse.builder().id(1L).build();
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         when(postRepository.findAll(sort)).thenReturn(expected);
+        when(postMapper.toResponse(post)).thenReturn(postResponse);
 
         List<PostResponse> actual = postService.getAllPosts(Sort.Direction.DESC);
 
-        Assertions.assertEquals(expected, actual);
+        Assertions.assertEquals(List.of(postResponse), actual);
         verify(postRepository).findAll(sort);
     }
 
     @Test
     void shouldReturnPostWhenIdExists() {
         Post expected = new Post();
+        PostResponse postResponse = PostResponse.builder().id(1L).build();
         when(postRepository.findById(1)).thenReturn(Optional.of(expected));
+        when(postMapper.toResponse(expected)).thenReturn(postResponse);
 
         PostResponse actual = postService.getPostById(1);
 
-        Assertions.assertSame(expected, actual);
+        Assertions.assertSame(postResponse, actual);
         verify(postRepository).findById(1);
     }
 
@@ -55,5 +77,40 @@ public class PostServiceTest {
 
         Assertions.assertThrows(RuntimeException.class, () -> postService.getPostById(1));
         verify(postRepository).findById(1);
+    }
+
+    @Test
+    void shouldAddCommentToPostAndReturnCommentResponse() {
+        int postId = 1;
+        User user = new User();
+        Post post = new Post();
+        CommentRequest request = new CommentRequest();
+        request.setContent("Un commentaire");
+        CommentResponse expected = CommentResponse.builder().id(2L).content("Un commentaire").build();
+        when(userService.getAuthenticatedUser()).thenReturn(user);
+        when(postRepository.findById(postId)).thenReturn(Optional.of(post));
+        when(commentRepository.save(any(Comment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(postMapper.toCommentDto(any(Comment.class))).thenReturn(expected);
+
+        CommentResponse actual = postService.addCommentToPost(postId, request);
+
+        Assertions.assertSame(expected, actual);
+        verify(commentRepository).save(any(Comment.class));
+        verify(postMapper).toCommentDto(any(Comment.class));
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenAddingCommentToUnknownPost() {
+        int postId = 1;
+        when(userService.getAuthenticatedUser()).thenReturn(new User());
+        when(postRepository.findById(postId)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = Assertions.assertThrows(
+                ResponseStatusException.class,
+                () -> postService.addCommentToPost(postId, new CommentRequest())
+        );
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        verify(commentRepository, org.mockito.Mockito.never()).save(any(Comment.class));
     }
 }
