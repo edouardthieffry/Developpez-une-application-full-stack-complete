@@ -1,6 +1,7 @@
 package com.openclassrooms.mddapi.mappers;
 
 import com.openclassrooms.mddapi.dto.CommentResponse;
+import com.openclassrooms.mddapi.dto.FeedItemResponse;
 import com.openclassrooms.mddapi.dto.PostRequest;
 import com.openclassrooms.mddapi.dto.PostResponse;
 import com.openclassrooms.mddapi.models.Comment;
@@ -28,4 +29,12 @@ public interface PostMapper {
 
     @Mapping(source = "author.username", target = "authorName")
     CommentResponse toCommentDto(Comment comment);
+
+    @Mapping(target = "post.id", source = "id")
+    @Mapping(target = "post.title", source = "title")
+    @Mapping(target = "post.content", source = "content")
+    @Mapping(target = "post.author", source = "author")
+    @Mapping(target = "post.createdAt", source = "createdAt")
+    @Mapping(target = "subject", source = "subject")
+    FeedItemResponse toFeedItem(Post post);
 }

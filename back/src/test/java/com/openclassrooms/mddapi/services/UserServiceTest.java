@@ -29,7 +29,7 @@ public class UserServiceTest {
     user.setUsername("John Smith");
     user.setPassword("test!password");
 
-    when(userRepository.findById(1)).thenReturn(Optional.of(user));
+    when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
     User result = userService.getUserById(1L);
 
@@ -37,13 +37,13 @@ public class UserServiceTest {
     Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
     Assertions.assertEquals("john@mdd.com", result.getEmail(),user.getEmail());
 
-    verify(userRepository).findById(1);
+    verify(userRepository).findById(1L);
 
   }
   @Test
   void shouldThrowExceptionWhenUserNotFound() {
 
-    when(userRepository.findById(1)).thenReturn(Optional.empty());
+    when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
     Assertions.assertThrows(RuntimeException.class, () -> {
       userService.getUserById(1L);
@@ -98,10 +98,10 @@ public class UserServiceTest {
   @Test
   void shouldDeleteUserSuccessfully() {
 
-    when(userRepository.existsById(1)).thenReturn(true);
+    when(userRepository.existsById(1L)).thenReturn(true);
 
     userService.deleteUser(1L);
 
-    verify(userRepository, times(1)).deleteById(1);
+    verify(userRepository, times(1)).deleteById(1L);
   }
 }

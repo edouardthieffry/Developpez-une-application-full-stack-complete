@@ -1,13 +1,11 @@
 package com.openclassrooms.mddapi.services;
 
-import com.openclassrooms.mddapi.dto.CommentRequest;
-import com.openclassrooms.mddapi.dto.CommentResponse;
-import com.openclassrooms.mddapi.dto.PostRequest;
-import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.dto.*;
 import com.openclassrooms.mddapi.models.Comment;
 import com.openclassrooms.mddapi.models.Post;
 import com.openclassrooms.mddapi.exceptions.ResourceNotFoundException;
 import com.openclassrooms.mddapi.mappers.PostMapper;
+import com.openclassrooms.mddapi.models.Subject;
 import com.openclassrooms.mddapi.models.User;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
@@ -37,7 +35,7 @@ public class PostService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         var author = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur authentifié introuvable."));
-        var subject = subjectRepository.findById(Math.toIntExact(postRequest.getTopicId()))
+        var subject = subjectRepository.findById(postRequest.getSubjectId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sujet introuvable."));
 
         Post post = postMapper.toEntity(postRequest, author, subject);
@@ -71,4 +69,13 @@ public class PostService {
         Comment savedComment = commentRepository.save(comment);
         return postMapper.toCommentDto(savedComment);
     }
-}
+
+    public List<FeedItemResponse> getFeed(Sort.Direction direction) {
+        User user = userService.getAuthenticatedUser();
+        List<Subject> subscriptions = user.getSubjects();
+        if(subscriptions.isEmpty()) {
+            return List.of();
+        }
+        Sort sort = Sort.by(direction, "createdAt");
+        return postRepository.findBySubjectIn(subscriptions, sort).stream().map(postMapper::toFeedItem).collect(java.util.stream.Collectors.toList());
+    }}
