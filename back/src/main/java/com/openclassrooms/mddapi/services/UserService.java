@@ -27,7 +27,7 @@ public class UserService {
      * @return l'utilisateur trouvé
      * @throws ResourceNotFoundException si aucun utilisateur ne correspond à cet identifiant
      */
-    public User getUserById(final Integer id){
+    public User getUserById(final Long id){
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
     }
@@ -60,7 +60,7 @@ public class UserService {
      * @param id identifiant de l'utilisateur à supprimer
      * @throws ResourceNotFoundException si aucun utilisateur ne correspond à cet identifiant
      */
-    public void deleteUser(Integer id) {
+    public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
             throw new ResourceNotFoundException("Utilisateur introuvable.");
         }
@@ -116,7 +116,7 @@ public class UserService {
      */
     User getAuthenticatedUser() {
         String userIdStr = SecurityContextHolder.getContext().getAuthentication().getName();
-        Integer userId = Integer.valueOf(userIdStr);
+        Long userId = Long.valueOf(userIdStr);
 
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur authentifié introuvable."));

@@ -26,6 +26,6 @@ public interface PostMapper {
     @Mapping(source = "subject.name", target = "topicTitle")
     PostResponse toResponse(Post post);
 
-    @Mapping(target = "author", source = "author")
+    @Mapping(source = "author.username", target = "authorName")
     CommentResponse toCommentDto(Comment comment);
 }

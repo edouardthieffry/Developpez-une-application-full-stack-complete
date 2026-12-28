@@ -31,7 +31,7 @@ public class UserServiceTest {
 
     when(userRepository.findById(1)).thenReturn(Optional.of(user));
 
-    User result = userService.getUserById(1);
+    User result = userService.getUserById(1L);
 
     Assertions.assertNotNull(result);
     Assertions.assertEquals("John Smith", result.getUsername(), user.getUsername());
@@ -46,7 +46,7 @@ public class UserServiceTest {
     when(userRepository.findById(1)).thenReturn(Optional.empty());
 
     Assertions.assertThrows(RuntimeException.class, () -> {
-      userService.getUserById(1);
+      userService.getUserById(1L);
     });
   }
 
@@ -100,7 +100,7 @@ public class UserServiceTest {
 
     when(userRepository.existsById(1)).thenReturn(true);
 
-    userService.deleteUser(1);
+    userService.deleteUser(1L);
 
     verify(userRepository, times(1)).deleteById(1);
   }

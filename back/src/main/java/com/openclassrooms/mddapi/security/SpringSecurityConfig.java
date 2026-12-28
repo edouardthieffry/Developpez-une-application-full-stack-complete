@@ -21,7 +21,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SpringSecurityConfig {
 
-  @Value("${JWT_KEY}")
+  @Value("${oc.app.jwtSecret}")
   private String jwtKey;
 
   @Bean
