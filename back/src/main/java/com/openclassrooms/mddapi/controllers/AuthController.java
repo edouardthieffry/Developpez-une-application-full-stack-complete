@@ -21,6 +21,9 @@ public class AuthController {
   /**
    * Crée un compte à partir d'un corps JSON validé et retourne immédiatement son JWT.
    * Cette route est publique afin qu'un nouvel utilisateur puisse s'inscrire.
+   *
+   * @param request données nécessaires à la création du compte
+   * @return la réponse contenant le jeton d'authentification
    */
   @PostMapping("/register")
   public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -30,6 +33,9 @@ public class AuthController {
   /**
    * Vérifie les identifiants reçus en JSON et retourne un JWT en cas de succès.
    * Cette route est publique afin de permettre l'authentification.
+   *
+   * @param request identifiants de connexion
+   * @return la réponse contenant le jeton d'authentification
    */
   @PostMapping("/login")
   public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
