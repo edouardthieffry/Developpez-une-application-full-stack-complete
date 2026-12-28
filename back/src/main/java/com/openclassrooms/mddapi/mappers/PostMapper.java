@@ -1,7 +1,9 @@
 package com.openclassrooms.mddapi.mappers;
 
+import com.openclassrooms.mddapi.dto.CommentResponse;
 import com.openclassrooms.mddapi.dto.PostRequest;
 import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.models.Comment;
 import com.openclassrooms.mddapi.models.Post;
 import com.openclassrooms.mddapi.models.Subject;
 import com.openclassrooms.mddapi.models.User;
@@ -23,4 +25,7 @@ public interface PostMapper {
     @Mapping(source = "author.username", target = "authorName")
     @Mapping(source = "subject.name", target = "topicTitle")
     PostResponse toResponse(Post post);
+
+    @Mapping(target = "author", source = "author")
+    CommentResponse toCommentDto(Comment comment);
 }

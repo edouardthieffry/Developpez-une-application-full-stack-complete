@@ -1,18 +1,24 @@
 package com.openclassrooms.mddapi.services;
 
+import com.openclassrooms.mddapi.dto.CommentRequest;
 import com.openclassrooms.mddapi.dto.CommentResponse;
 import com.openclassrooms.mddapi.dto.PostRequest;
 import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.models.Comment;
 import com.openclassrooms.mddapi.models.Post;
 import com.openclassrooms.mddapi.exceptions.ResourceNotFoundException;
 import com.openclassrooms.mddapi.mappers.PostMapper;
+import com.openclassrooms.mddapi.models.User;
+import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.SubjectRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,6 +30,8 @@ public class PostService {
     private final PostMapper postMapper;
     private final SubjectRepository subjectRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
+    private final CommentRepository commentRepository;
 
     public PostResponse createPost(PostRequest postRequest){
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -49,7 +57,18 @@ public class PostService {
         return postMapper.toResponse(post);
     }
 
-    public List<CommentResponse> getCommentsByPost(Integer id) {
-        return null;
+    public CommentResponse addCommentToPost(Integer postId, CommentRequest commentRequest){
+        User user = userService.getAuthenticatedUser();
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
+
+        Comment comment = Comment.builder()
+                .content(commentRequest.getContent())
+                .post(post)
+                .author(user)
+                .build();
+
+        Comment savedComment = commentRepository.save(comment);
+        return postMapper.toCommentDto(savedComment);
     }
 }
