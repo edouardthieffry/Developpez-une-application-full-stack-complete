@@ -1,12 +1,14 @@
 package com.openclassrooms.mddapi.services;
 
 import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.dto.FeedItemResponse;
 import com.openclassrooms.mddapi.dto.CommentRequest;
 import com.openclassrooms.mddapi.dto.CommentResponse;
 import com.openclassrooms.mddapi.mappers.PostMapper;
 import com.openclassrooms.mddapi.models.Comment;
 import com.openclassrooms.mddapi.models.Post;
 import com.openclassrooms.mddapi.models.User;
+import com.openclassrooms.mddapi.models.Subject;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import org.junit.jupiter.api.Assertions;
@@ -112,5 +114,37 @@ public class PostServiceTest {
 
         Assertions.assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         verify(commentRepository, org.mockito.Mockito.never()).save(any(Comment.class));
+    }
+
+    @Test
+    void shouldReturnEmptyFeedWhenUserHasNoSubscriptions() {
+        User user = new User();
+        when(userService.getAuthenticatedUser()).thenReturn(user);
+
+        List<FeedItemResponse> actual = postService.getFeed(Sort.Direction.DESC);
+
+        Assertions.assertTrue(actual.isEmpty());
+        verify(userService).getAuthenticatedUser();
+        verify(postRepository, org.mockito.Mockito.never())
+                .findBySubjectIn(any(), any(Sort.class));
+    }
+
+    @Test
+    void shouldReturnFeedItemsForSubscribedSubjectsInRequestedOrder() {
+        Subject subject = new Subject();
+        User user = new User();
+        user.setSubjects(List.of(subject));
+        Post post = new Post();
+        FeedItemResponse expected = new FeedItemResponse();
+        Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
+        when(userService.getAuthenticatedUser()).thenReturn(user);
+        when(postRepository.findBySubjectIn(List.of(subject), sort)).thenReturn(List.of(post));
+        when(postMapper.toFeedItem(post)).thenReturn(expected);
+
+        List<FeedItemResponse> actual = postService.getFeed(Sort.Direction.ASC);
+
+        Assertions.assertEquals(List.of(expected), actual);
+        verify(postRepository).findBySubjectIn(List.of(subject), sort);
+        verify(postMapper).toFeedItem(post);
     }
 }
