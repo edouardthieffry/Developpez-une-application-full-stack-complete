@@ -1,6 +1,7 @@
 package com.openclassrooms.mddapi.security.services;
 
 import com.openclassrooms.mddapi.dto.AuthResponse;
+import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
 import com.openclassrooms.mddapi.models.User;
 import com.openclassrooms.mddapi.repository.UserRepository;
@@ -27,5 +28,14 @@ public class AuthService {
 
         String token = jwtService.generateToken(newUser.getEmail());
         return new AuthResponse(token);
+    }
+    public AuthResponse login(LoginRequest request){
+        User loginUser = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Adresse e-mail ou mot de passe incorrect."));
+        if (!passwordEncoder.matches(request.getPassword(),loginUser.getPassword())){
+            throw new RuntimeException("Adresse e-mail ou mot de passe incorrect.");
+        }
+        String token = jwtService.generateToken(loginUser.getEmail());
+        return AuthResponse.builder().token(token).build();
     }
 }
