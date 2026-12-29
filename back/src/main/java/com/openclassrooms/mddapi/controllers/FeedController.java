@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/feed")
+@RequestMapping("/api/feed")
 @RequiredArgsConstructor
 @Tag(name = "Feed", description = "Posts from the subjects followed by the authenticated user")
 public class FeedController {

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/post")
+@RequestMapping("/api/posts")
 @RequiredArgsConstructor
 @Tag(name = "Posts", description = "Read and create posts and add comments")
 public class PostController {
