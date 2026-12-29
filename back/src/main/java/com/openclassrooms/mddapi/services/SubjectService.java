@@ -27,6 +27,7 @@ public class SubjectService {
     private final UserService userService;
 
 
+    /** Returns all subjects sorted by name. */
     public List<SubjectResponse> getAllSubjects() {
         return subjectRepository.findAll(Sort.by("name").ascending()).stream().map(subjectMapper::toDto).collect(Collectors.toList());
     }
