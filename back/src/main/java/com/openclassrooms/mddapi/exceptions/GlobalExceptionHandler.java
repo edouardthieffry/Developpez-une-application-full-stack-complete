@@ -10,13 +10,19 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException exception, HttpServletRequest request) {
@@ -30,7 +36,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiError> handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
-        return build(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+        String requestId = UUID.randomUUID().toString();
+        log.warn("Authentication failed requestId={} method={} path={}",
+                requestId, request.getMethod(), request.getRequestURI());
+        return build(HttpStatus.UNAUTHORIZED, exception.getMessage(), request, Map.of(), requestId);
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -45,10 +54,8 @@ public class GlobalExceptionHandler {
         for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
             errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
-        ApiError body = new ApiError(Instant.now(), HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(), "Les données fournies sont invalides.",
-                request.getRequestURI(), errors);
-        return ResponseEntity.badRequest().body(body);
+        String requestId = UUID.randomUUID().toString();
+        return build(HttpStatus.BAD_REQUEST, "Les données fournies sont invalides.", request, errors, requestId);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -58,12 +65,31 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception exception, HttpServletRequest request) {
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue.", request);
+        String requestId = UUID.randomUUID().toString();
+        log.error("Unhandled API exception requestId={} method={} path={} type={} stack={}",
+                requestId, request.getMethod(), request.getRequestURI(), exception.getClass().getName(),
+                safeStackSummary(exception));
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue.",
+                request, Map.of(), requestId);
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request) {
+        return build(status, message, request, Map.of(), UUID.randomUUID().toString());
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request,
+                                           Map<String, String> validationErrors, String requestId) {
         ApiError body = new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message,
-                request.getRequestURI(), Map.of());
-        return ResponseEntity.status(status).body(body);
+                request.getRequestURI(), requestId, validationErrors);
+        return ResponseEntity.status(status)
+                .header("X-Request-Id", requestId)
+                .body(body);
+    }
+
+    private String safeStackSummary(Exception exception) {
+        return Arrays.stream(exception.getStackTrace())
+                .limit(12)
+                .map(StackTraceElement::toString)
+                .collect(Collectors.joining(" <- "));
     }
 }

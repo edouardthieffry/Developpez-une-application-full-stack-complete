@@ -14,7 +14,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
   application:
     name: back
 springdoc:
@@ -22,12 +22,12 @@ springdoc:
     path: /api/docs
 logging:
   level:
+    root: INFO
     org:
       hibernate:
-        type: info
-      springframework:
-        web:
-          filter:
-            CommonsRequestLoggingFilter: info
+        SQL: WARN
+        orm:
+          jdbc:
+            bind: WARN
     com:
-      openclassrooms: info
+      openclassrooms: INFO

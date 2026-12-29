@@ -30,7 +30,7 @@ public class SubjectController {
     @Operation(summary = "List subjects", description = "Returns all subjects ordered by name.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Subjects returned", content = @Content(array = @ArraySchema(schema = @Schema(implementation = SubjectResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     public ResponseEntity<List<SubjectResponse>> getAllSubjects() {

@@ -28,7 +28,7 @@ public class SpringSecurityConfig {
   private String jwtKey;
 
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
+  public SecurityFilterChain filterChain(HttpSecurity http, ApiSecurityErrorHandler apiSecurityErrorHandler) throws Exception{
     http.csrf(csrf -> csrf.disable())
       .authorizeHttpRequests(auth -> auth
       .requestMatchers(
@@ -41,7 +41,15 @@ public class SpringSecurityConfig {
       ).permitAll()
       .anyRequest().authenticated()
       )
-      .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));
+      .exceptionHandling(errors -> errors
+        .authenticationEntryPoint(apiSecurityErrorHandler)
+        .accessDeniedHandler(apiSecurityErrorHandler)
+      )
+      .oauth2ResourceServer(oauth2 -> oauth2
+        .jwt(jwt -> {})
+        .authenticationEntryPoint(apiSecurityErrorHandler)
+        .accessDeniedHandler(apiSecurityErrorHandler)
+      );
     return http.build();
   }
 

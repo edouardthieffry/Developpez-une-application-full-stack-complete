@@ -35,7 +35,7 @@ public class FeedController {
     @Operation(summary = "Get the personalized feed", description = "Returns posts from the authenticated user's subscribed subjects, sorted by creation date.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Feed returned; an empty list is returned when the user has no subscriptions", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FeedItemResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     public ResponseEntity<List<FeedItemResponse>> getFeed(
