@@ -8,6 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Optional;
 
@@ -21,6 +23,26 @@ public class UserServiceTest {
 
   @InjectMocks
   private UserService userService;
+
+  @Test
+  void shouldResolveAuthenticatedUserByJwtSubjectEmail() {
+    User user = new User();
+    user.setEmail("john@mdd.com");
+    user.setUsername("John Smith");
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken("john@mdd.com", null));
+    when(userRepository.findByEmail("john@mdd.com")).thenReturn(Optional.of(user));
+
+    try {
+      var result = userService.getCurrentUser();
+
+      Assertions.assertEquals("john@mdd.com", result.getEmail());
+      Assertions.assertEquals("John Smith", result.getUsername());
+      verify(userRepository).findByEmail("john@mdd.com");
+    } finally {
+      SecurityContextHolder.clearContext();
+    }
+  }
 
   @Test
   void shouldReturnUserWhenIdExists(){

@@ -115,10 +115,9 @@ public class UserService {
      * @throws ResourceNotFoundException si l'utilisateur authentifié n'existe pas
      */
     User getAuthenticatedUser() {
-        String userIdStr = SecurityContextHolder.getContext().getAuthentication().getName();
-        Long userId = Long.valueOf(userIdStr);
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        return userRepository.findWithSubjectsById(userId)
+        return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur authentifié introuvable."));
     }
 
