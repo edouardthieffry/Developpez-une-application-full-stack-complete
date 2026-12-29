@@ -1,12 +1,15 @@
 package com.openclassrooms.mddapi.controllers;
 
 import com.openclassrooms.mddapi.dto.AuthResponse;
+import com.openclassrooms.mddapi.dto.ApiError;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
 import com.openclassrooms.mddapi.security.services.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +35,13 @@ public class AuthController {
   @Operation(summary = "Register an account", description = "Creates an account and returns a JWT access token.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Account created; JWT returned"),
-      @ApiResponse(responseCode = "400", description = "Request validation failed"),
-      @ApiResponse(responseCode = "409", description = "Email address is already in use")
+      @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
+      @ApiResponse(responseCode = "409", description = "Email address is already in use", content = @Content(schema = @Schema(implementation = ApiError.class))),
+      @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
   })
-  public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+  public ResponseEntity<AuthResponse> register(
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Display name, email and password", required = true, content = @Content(schema = @Schema(implementation = RegisterRequest.class)))
+      @Valid @RequestBody RegisterRequest request) {
     return ResponseEntity.ok(authService.register(request));
   }
 
@@ -50,10 +56,13 @@ public class AuthController {
   @Operation(summary = "Log in", description = "Authenticates an account and returns a JWT access token.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "Authentication succeeded; JWT returned"),
-      @ApiResponse(responseCode = "400", description = "Request validation failed"),
-      @ApiResponse(responseCode = "401", description = "Email or password is invalid")
+      @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
+      @ApiResponse(responseCode = "401", description = "Email or password is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
+      @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
   })
-  public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+  public ResponseEntity<AuthResponse> login(
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Account email and password", required = true, content = @Content(schema = @Schema(implementation = LoginRequest.class)))
+      @Valid @RequestBody LoginRequest request) {
     return ResponseEntity.ok(authService.login(request));
   }
 }

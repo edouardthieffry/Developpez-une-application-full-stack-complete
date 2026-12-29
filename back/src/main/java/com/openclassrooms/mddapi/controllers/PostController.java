@@ -4,11 +4,16 @@ import com.openclassrooms.mddapi.dto.CommentRequest;
 import com.openclassrooms.mddapi.dto.CommentResponse;
 import com.openclassrooms.mddapi.dto.PostRequest;
 import com.openclassrooms.mddapi.dto.PostResponse;
+import com.openclassrooms.mddapi.dto.ApiError;
 import com.openclassrooms.mddapi.services.PostService;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/posts")
 @RequiredArgsConstructor
 @Tag(name = "Posts", description = "Read and create posts and add comments")
+@SecurityRequirement(name = "bearerAuth")
 public class PostController {
 
     private final PostService postService;
@@ -33,10 +39,12 @@ public class PostController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a post", description = "Returns a post by its identifier.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Post returned"),
-            @ApiResponse(responseCode = "404", description = "Post not found")
+            @ApiResponse(responseCode = "200", description = "Post returned", content = @Content(schema = @Schema(implementation = PostResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "404", description = "Post not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<PostResponse> getPostById(@PathVariable Long id) {
+    public ResponseEntity<PostResponse> getPostById(@Parameter(description = "Post identifier", example = "42", required = true) @PathVariable Long id) {
         PostResponse post = postService.getPostById(id);
         return ResponseEntity.ok(post);
     }
@@ -50,12 +58,15 @@ public class PostController {
     @PostMapping
     @Operation(summary = "Create a post", description = "Creates a post for the authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Post created"),
-            @ApiResponse(responseCode = "400", description = "Request validation failed"),
-            @ApiResponse(responseCode = "401", description = "Authentication is required"),
-            @ApiResponse(responseCode = "404", description = "Authenticated user or subject not found")
+            @ApiResponse(responseCode = "200", description = "Post created", content = @Content(schema = @Schema(implementation = PostResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "404", description = "Authenticated user or subject not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<PostResponse> createPost(@Valid @RequestBody PostRequest postRequest) {
+    public ResponseEntity<PostResponse> createPost(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Post title, content and subject identifier", required = true, content = @Content(schema = @Schema(implementation = PostRequest.class)))
+            @Valid @RequestBody PostRequest postRequest) {
         PostResponse post = postService.createPost(postRequest);
         return ResponseEntity.ok(post);
     }
@@ -63,13 +74,15 @@ public class PostController {
     @PostMapping("/{id}/comments")
     @Operation(summary = "Add a comment", description = "Adds a comment to the specified post as the authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Comment created"),
-            @ApiResponse(responseCode = "400", description = "Request validation failed"),
-            @ApiResponse(responseCode = "401", description = "Authentication is required"),
-            @ApiResponse(responseCode = "404", description = "Post not found")
+            @ApiResponse(responseCode = "200", description = "Comment created", content = @Content(schema = @Schema(implementation = CommentResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "404", description = "Post not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     public ResponseEntity<CommentResponse> addCommentToPost(
-            @PathVariable Long id,
+            @Parameter(description = "Post identifier", example = "42", required = true) @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Comment text", required = true, content = @Content(schema = @Schema(implementation = CommentRequest.class)))
             @Valid @RequestBody CommentRequest commentRequest
     ) {
         CommentResponse comment = postService.addCommentToPost(id, commentRequest);

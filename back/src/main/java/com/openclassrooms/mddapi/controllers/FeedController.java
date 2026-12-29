@@ -1,11 +1,16 @@
 package com.openclassrooms.mddapi.controllers;
 
 import com.openclassrooms.mddapi.dto.FeedItemResponse;
+import com.openclassrooms.mddapi.dto.ApiError;
 import com.openclassrooms.mddapi.services.PostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -21,6 +26,7 @@ import java.util.List;
 @RequestMapping("/api/feed")
 @RequiredArgsConstructor
 @Tag(name = "Feed", description = "Posts from the subjects followed by the authenticated user")
+@SecurityRequirement(name = "bearerAuth")
 public class FeedController {
 
     private final PostService postService;
@@ -28,11 +34,12 @@ public class FeedController {
     @GetMapping
     @Operation(summary = "Get the personalized feed", description = "Returns posts from the authenticated user's subscribed subjects, sorted by creation date.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Feed returned; an empty list is returned when the user has no subscriptions"),
-            @ApiResponse(responseCode = "401", description = "Authentication is required")
+            @ApiResponse(responseCode = "200", description = "Feed returned; an empty list is returned when the user has no subscriptions", content = @Content(array = @ArraySchema(schema = @Schema(implementation = FeedItemResponse.class)))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token"),
+            @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     public ResponseEntity<List<FeedItemResponse>> getFeed(
-            @Parameter(description = "Sort direction by post creation date", example = "desc")
+            @Parameter(description = "Sort direction by post creation date; values other than 'asc' use descending order", example = "desc", schema = @Schema(allowableValues = {"asc", "desc"}))
             @RequestParam(defaultValue = "desc") String sort
     ) {
         Sort.Direction direction = "asc".equalsIgnoreCase(sort) ? Sort.Direction.ASC : Sort.Direction.DESC;
