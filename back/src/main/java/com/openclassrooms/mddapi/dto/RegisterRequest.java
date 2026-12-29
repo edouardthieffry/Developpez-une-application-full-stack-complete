@@ -10,16 +10,16 @@ import lombok.Data;
 public class RegisterRequest {
 
     @NotBlank
-    @Schema(description = "Display name for the new account", example = "Alex", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Display name for the new account", example = "Alex", minLength = 1, requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
     @NotBlank
     @Email
-    @Schema(description = "Email address for the new account", example = "alex@example.com", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Email address for the new account", example = "alex@example.com", format = "email", requiredMode = Schema.RequiredMode.REQUIRED)
     private String email;
 
     @NotBlank
-    @Schema(description = "Password for the new account", example = "secret123", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Plain-text password supplied over HTTPS; the server stores only its BCrypt hash", example = "secret123", format = "password", minLength = 1, requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
 }
 

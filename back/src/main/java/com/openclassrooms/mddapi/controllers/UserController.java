@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -32,7 +33,7 @@ public class UserController {
     @GetMapping("/me")
     @Operation(summary = "Get the current user", description = "Returns the profile of the authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "User profile returned", content = @Content(schema = @Schema(implementation = UserResponse.class))),
+            @ApiResponse(responseCode = "200", description = "User profile returned", content = @Content(schema = @Schema(implementation = UserResponse.class), examples = @ExampleObject(value = "{\"username\":\"Alex\",\"email\":\"alex@example.com\"}"))),
             @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "404", description = "Authenticated user not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
@@ -51,7 +52,7 @@ public class UserController {
     @PutMapping("/me")
     @Operation(summary = "Update the current user", description = "Updates the supplied profile fields for the authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "User profile updated", content = @Content(schema = @Schema(implementation = UserResponse.class))),
+            @ApiResponse(responseCode = "200", description = "User profile updated", content = @Content(schema = @Schema(implementation = UserResponse.class), examples = @ExampleObject(value = "{\"username\":\"Alex\",\"email\":\"alex@example.com\"}"))),
             @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "404", description = "Authenticated user not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
@@ -59,7 +60,7 @@ public class UserController {
             @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     public ResponseEntity<UserResponse> updateCurrentUser(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Profile fields to update; omitted or blank fields are unchanged", required = true, content = @Content(schema = @Schema(implementation = UserUpdateRequest.class)))
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Profile fields to update; omitted or blank fields are unchanged", required = true, content = @Content(schema = @Schema(implementation = UserUpdateRequest.class), examples = @ExampleObject(value = "{\"username\":\"Alex\",\"email\":\"alex@example.com\"}")))
             @Valid @RequestBody UserUpdateRequest userUpdateRequest
     ) {
         UserResponse updatedUser = userService.updateCurrentUser(userUpdateRequest);

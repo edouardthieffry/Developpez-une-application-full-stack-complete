@@ -11,10 +11,10 @@ public class LoginRequest {
 
     @NotBlank
     @Email
-    @Schema(description = "Account email address", example = "alex@example.com", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Account email address", example = "alex@example.com", format = "email", requiredMode = Schema.RequiredMode.REQUIRED)
     private String email;
 
     @NotBlank
-    @Schema(description = "Account password", example = "secret123", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Account password", example = "secret123", format = "password", requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
 }

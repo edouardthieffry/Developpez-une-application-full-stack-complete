@@ -10,6 +10,6 @@ import lombok.Data;
 public class CommentRequest {
     @NotBlank
     @Size(max = 2000)
-    @Schema(description = "Comment text", example = "Thanks for sharing these tips!")
+    @Schema(description = "Comment text; must not be blank", example = "Thanks for sharing these tips!", minLength = 1, maxLength = 2000, requiredMode = Schema.RequiredMode.REQUIRED)
     private String content;
 }
