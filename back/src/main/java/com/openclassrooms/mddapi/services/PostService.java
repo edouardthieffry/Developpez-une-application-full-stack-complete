@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PostService {
     private final PostRepository postRepository;
     private final PostMapper postMapper;
@@ -32,6 +34,7 @@ public class PostService {
     private final CommentRepository commentRepository;
 
     /** Creates a post for the authenticated user and the selected subject. */
+    @Transactional
     public PostResponse createPost(PostRequest postRequest){
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         var author = userRepository.findByEmail(email)
@@ -58,6 +61,7 @@ public class PostService {
     }
 
     /** Adds a comment to an existing post as the authenticated user. */
+    @Transactional
     public CommentResponse addCommentToPost(Integer postId, CommentRequest commentRequest){
         User user = userService.getAuthenticatedUser();
         Post post = postRepository.findById(postId)

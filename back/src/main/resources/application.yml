@@ -11,6 +11,7 @@ spring:
     password: ${DB_PASSWORD}
     url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
     show-sql: true

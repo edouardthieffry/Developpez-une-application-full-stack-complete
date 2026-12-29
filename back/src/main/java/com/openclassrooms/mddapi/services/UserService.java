@@ -118,7 +118,7 @@ public class UserService {
         String userIdStr = SecurityContextHolder.getContext().getAuthentication().getName();
         Long userId = Long.valueOf(userIdStr);
 
-        return userRepository.findById(userId)
+        return userRepository.findWithSubjectsById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur authentifié introuvable."));
     }
 
