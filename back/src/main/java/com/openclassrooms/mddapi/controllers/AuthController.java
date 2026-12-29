@@ -34,7 +34,7 @@ public class AuthController {
   @PostMapping("/register")
   @Operation(summary = "Register an account", description = "Creates an account and returns a JWT access token.")
   @ApiResponses({
-      @ApiResponse(responseCode = "200", description = "Account created; JWT returned"),
+      @ApiResponse(responseCode = "201", description = "Account created; JWT returned"),
       @ApiResponse(responseCode = "400", description = "Request body is invalid", content = @Content(schema = @Schema(implementation = ApiError.class))),
       @ApiResponse(responseCode = "409", description = "Email address is already in use", content = @Content(schema = @Schema(implementation = ApiError.class))),
       @ApiResponse(responseCode = "500", description = "Unexpected server error", content = @Content(schema = @Schema(implementation = ApiError.class)))
@@ -42,7 +42,7 @@ public class AuthController {
   public ResponseEntity<AuthResponse> register(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Display name, email and password", required = true, content = @Content(schema = @Schema(implementation = RegisterRequest.class)))
       @Valid @RequestBody RegisterRequest request) {
-    return ResponseEntity.ok(authService.register(request));
+    return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(authService.register(request));
   }
 
   /**
