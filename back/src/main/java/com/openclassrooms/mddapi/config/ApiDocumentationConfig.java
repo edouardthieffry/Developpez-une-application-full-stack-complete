@@ -17,8 +17,8 @@ import io.swagger.v3.oas.annotations.info.Info;
                            `Authorization: Bearer <token>` header automatically.
                         4. The access token expires after 24 hours; sign in again to obtain another token.
 
-                        Registration and login are public. User profile, subject listing, feed, post reading,
-                        post creation and comment creation require a valid bearer token.
+                        Registration and login are public. User profile, subject listing, subscription management,
+                        feed, post reading, post creation and comment creation require a valid bearer token.
                         """
         )
 )
