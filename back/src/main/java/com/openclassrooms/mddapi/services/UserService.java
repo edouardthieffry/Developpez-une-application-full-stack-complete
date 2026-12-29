@@ -10,10 +10,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -36,6 +38,7 @@ public class UserService {
      * @param user utilisateur à créer
      * @return l'utilisateur enregistré
      */
+    @Transactional
     public User createUser(User user){
         return userRepository.save(user);
     }
@@ -58,6 +61,7 @@ public class UserService {
      * @param id identifiant de l'utilisateur à supprimer
      * @throws ResourceNotFoundException si aucun utilisateur ne correspond à cet identifiant
      */
+    @Transactional
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
             throw new ResourceNotFoundException("Utilisateur introuvable.");
@@ -82,6 +86,7 @@ public class UserService {
      * @return les informations mises à jour de l'utilisateur
      * @throws EmailAlreadyUsedException si l'adresse e-mail est déjà utilisée
      */
+    @Transactional
     public UserResponse updateCurrentUser(UserUpdateRequest dto) {
         User user = getAuthenticatedUser();
 

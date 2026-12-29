@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class SubjectService {
     private final SubjectRepository subjectRepository;
     private final SubjectMapper subjectMapper;
@@ -31,6 +31,7 @@ public class SubjectService {
     public List<SubjectResponse> getAllSubjects() {
         return subjectRepository.findAll(Sort.by("name").ascending()).stream().map(subjectMapper::toDto).collect(Collectors.toList());
     }
+    @Transactional
     public List<SubjectResponse> subscribe(Long userId, Long subjectId) {
         User user = userService.getAuthenticatedUser();
         Subject subject = subjectRepository.findById(subjectId)
@@ -43,6 +44,7 @@ public class SubjectService {
         return subjectMapper.toSubscriptionDtoList(user);
     }
 
+    @Transactional
     public List<SubjectResponse> unsubscribe(Long userId, Long subjectId) {
         User user = userService.getAuthenticatedUser();
         subjectRepository.findById(subjectId)
