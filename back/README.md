@@ -18,6 +18,7 @@ Backend de l'application MDD !.
 ## Démarrage du back
 Pour démarrer le back, il :
 - démarrer Docker-Desktop sur votre poste de travail local.
+- vérifier que le fichier `.env` à la racine du dossier `back` contient les variables de configuration requises (`DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME` et `TOKEN_SECRET`).
 - lancer une console, se placer dans le dossier `back` et exécuter la commande Maven :
 ```
 mvn spring-boot:run
