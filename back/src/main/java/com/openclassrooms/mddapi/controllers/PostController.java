@@ -5,6 +5,7 @@ import com.openclassrooms.mddapi.dto.CommentResponse;
 import com.openclassrooms.mddapi.dto.PostRequest;
 import com.openclassrooms.mddapi.dto.PostResponse;
 import com.openclassrooms.mddapi.services.PostService;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -50,10 +51,11 @@ public class PostController {
     @Operation(summary = "Create a post", description = "Creates a post for the authenticated user.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Post created"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
             @ApiResponse(responseCode = "401", description = "Authentication is required"),
             @ApiResponse(responseCode = "404", description = "Authenticated user or subject not found")
     })
-    public ResponseEntity<PostResponse> createPost(@RequestBody PostRequest postRequest) {
+    public ResponseEntity<PostResponse> createPost(@Valid @RequestBody PostRequest postRequest) {
         PostResponse post = postService.createPost(postRequest);
         return ResponseEntity.ok(post);
     }
@@ -62,12 +64,13 @@ public class PostController {
     @Operation(summary = "Add a comment", description = "Adds a comment to the specified post as the authenticated user.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Comment created"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
             @ApiResponse(responseCode = "401", description = "Authentication is required"),
             @ApiResponse(responseCode = "404", description = "Post not found")
     })
     public ResponseEntity<CommentResponse> addCommentToPost(
             @PathVariable Long id,
-            @RequestBody CommentRequest commentRequest
+            @Valid @RequestBody CommentRequest commentRequest
     ) {
         CommentResponse comment = postService.addCommentToPost(id, commentRequest);
         return ResponseEntity.ok(comment);

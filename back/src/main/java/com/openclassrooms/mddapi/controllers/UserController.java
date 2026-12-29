@@ -2,6 +2,7 @@ package com.openclassrooms.mddapi.controllers;
 
 import com.openclassrooms.mddapi.dto.*;
 import com.openclassrooms.mddapi.services.UserService;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -45,11 +46,12 @@ public class UserController {
     @Operation(summary = "Update the current user", description = "Updates the supplied profile fields for the authenticated user.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User profile updated"),
+            @ApiResponse(responseCode = "400", description = "Request validation failed"),
             @ApiResponse(responseCode = "401", description = "Authentication is required"),
             @ApiResponse(responseCode = "409", description = "Email address is already in use")
     })
     public ResponseEntity<UserResponse> updateCurrentUser(
-            @RequestBody UserUpdateRequest userUpdateRequest
+            @Valid @RequestBody UserUpdateRequest userUpdateRequest
     ) {
         UserResponse updatedUser = userService.updateCurrentUser(userUpdateRequest);
         return ResponseEntity.ok(updatedUser);
