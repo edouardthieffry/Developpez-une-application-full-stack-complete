@@ -31,6 +31,7 @@ public class PostService {
     private final UserService userService;
     private final CommentRepository commentRepository;
 
+    /** Creates a post for the authenticated user and the selected subject. */
     public PostResponse createPost(PostRequest postRequest){
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         var author = userRepository.findByEmail(email)
@@ -49,12 +50,14 @@ public class PostService {
                 .collect(Collectors.toList());
     }
 
+    /** Loads a post by its identifier. */
     public PostResponse getPostById(Integer id){
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post introuvable."));
         return postMapper.toResponse(post);
     }
 
+    /** Adds a comment to an existing post as the authenticated user. */
     public CommentResponse addCommentToPost(Integer postId, CommentRequest commentRequest){
         User user = userService.getAuthenticatedUser();
         Post post = postRepository.findById(postId)
