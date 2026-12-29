@@ -15,7 +15,7 @@ public class CommentService {
     @Autowired
     private final CommentRepository commentRepository;
 
-    public List<Comment> getCommentByPostId(Integer id){
+    public List<Comment> getCommentByPostId(Long id){
         return commentRepository.findAllByPostId(id);
     }
 

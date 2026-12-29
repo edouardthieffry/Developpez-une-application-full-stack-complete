@@ -64,26 +64,26 @@ public class PostServiceTest {
     void shouldReturnPostWhenIdExists() {
         Post expected = new Post();
         PostResponse postResponse = PostResponse.builder().id(1L).build();
-        when(postRepository.findById(1)).thenReturn(Optional.of(expected));
+        when(postRepository.findById(1L)).thenReturn(Optional.of(expected));
         when(postMapper.toResponse(expected)).thenReturn(postResponse);
 
-        PostResponse actual = postService.getPostById(1);
+        PostResponse actual = postService.getPostById(1L);
 
         Assertions.assertSame(postResponse, actual);
-        verify(postRepository).findById(1);
+        verify(postRepository).findById(1L);
     }
 
     @Test
     void shouldThrowExceptionWhenPostIdDoesNotExist() {
-        when(postRepository.findById(1)).thenReturn(Optional.empty());
+        when(postRepository.findById(1L)).thenReturn(Optional.empty());
 
-        Assertions.assertThrows(RuntimeException.class, () -> postService.getPostById(1));
-        verify(postRepository).findById(1);
+        Assertions.assertThrows(RuntimeException.class, () -> postService.getPostById(1L));
+        verify(postRepository).findById(1L);
     }
 
     @Test
     void shouldAddCommentToPostAndReturnCommentResponse() {
-        int postId = 1;
+        long postId = 1L;
         User user = new User();
         Post post = new Post();
         CommentRequest request = new CommentRequest();
@@ -103,7 +103,7 @@ public class PostServiceTest {
 
     @Test
     void shouldThrowNotFoundWhenAddingCommentToUnknownPost() {
-        int postId = 1;
+        long postId = 1L;
         when(userService.getAuthenticatedUser()).thenReturn(new User());
         when(postRepository.findById(postId)).thenReturn(Optional.empty());
 

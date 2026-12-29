@@ -35,7 +35,7 @@ public class PostController {
             @ApiResponse(responseCode = "200", description = "Post returned"),
             @ApiResponse(responseCode = "404", description = "Post not found")
     })
-    public ResponseEntity<PostResponse> getPostById(@PathVariable Integer id) {
+    public ResponseEntity<PostResponse> getPostById(@PathVariable Long id) {
         PostResponse post = postService.getPostById(id);
         return ResponseEntity.ok(post);
     }
@@ -66,7 +66,7 @@ public class PostController {
             @ApiResponse(responseCode = "404", description = "Post not found")
     })
     public ResponseEntity<CommentResponse> addCommentToPost(
-            @PathVariable Integer id,
+            @PathVariable Long id,
             @RequestBody CommentRequest commentRequest
     ) {
         CommentResponse comment = postService.addCommentToPost(id, commentRequest);

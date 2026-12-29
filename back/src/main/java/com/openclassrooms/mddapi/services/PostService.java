@@ -54,7 +54,7 @@ public class PostService {
     }
 
     /** Loads a post by its identifier. */
-    public PostResponse getPostById(Integer id){
+    public PostResponse getPostById(Long id){
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post introuvable."));
         return postMapper.toResponse(post);
@@ -62,7 +62,7 @@ public class PostService {
 
     /** Adds a comment to an existing post as the authenticated user. */
     @Transactional
-    public CommentResponse addCommentToPost(Integer postId, CommentRequest commentRequest){
+    public CommentResponse addCommentToPost(Long postId, CommentRequest commentRequest){
         User user = userService.getAuthenticatedUser();
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));

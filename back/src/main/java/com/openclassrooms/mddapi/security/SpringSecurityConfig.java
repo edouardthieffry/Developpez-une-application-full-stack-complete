@@ -30,7 +30,11 @@ public class SpringSecurityConfig {
       .authorizeHttpRequests(auth -> auth
       .requestMatchers(
         "/api/auth/register",
-        "/api/auth/login"
+        "/api/auth/login",
+        "/api/docs",
+        "/api/swagger-ui/**",
+        "/swagger-ui/**",
+        "/v3/api-docs/**"
       ).permitAll()
       .anyRequest().authenticated()
       )

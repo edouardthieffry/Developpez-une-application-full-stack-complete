@@ -28,25 +28,25 @@ public class CommentServiceTest {
         Comment comment = new Comment();
         List<Comment> expected = List.of(comment);
 
-        when(commentRepository.findAllByPostId(1)).thenReturn(expected);
+        when(commentRepository.findAllByPostId(1L)).thenReturn(expected);
 
-        List<Comment> actual = commentService.getCommentByPostId(1);
+        List<Comment> actual = commentService.getCommentByPostId(1L);
 
         Assertions.assertEquals(expected, actual);
     }
 
     @Test
     void ShouldReturnEmptyListWhenPostHasNoComments(){
-        when(commentRepository.findAllByPostId(1)).thenReturn(List.of());
+        when(commentRepository.findAllByPostId(1L)).thenReturn(List.of());
 
-        Assertions.assertTrue(commentService.getCommentByPostId(1).isEmpty());
+        Assertions.assertTrue(commentService.getCommentByPostId(1L).isEmpty());
     }
 
     @Test
     void shouldCreateCommentSuccessfully() {
         Comment comment = new Comment();
         Comment savedComment = new Comment();
-        savedComment.setId(1);
+        savedComment.setId(1L);
 
         when(commentRepository.save(comment)).thenReturn(savedComment);
 

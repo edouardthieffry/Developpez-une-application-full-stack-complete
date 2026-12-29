@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class SubjectResponse {
 
     @Schema(description = "Subject identifier", example = "3")
-    private Integer id;
+    private Long id;
 
     @Schema(description = "Subject name", example = "Yoga")
     private String name;

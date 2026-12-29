@@ -43,8 +43,8 @@ class SubjectServiceTest {
     void shouldReturnAllSubjectsSortedByName() {
         Subject firstSubject = Subject.builder().id(1L).name("Bases de données").build();
         Subject secondSubject = Subject.builder().id(2L).name("Développement front-end").build();
-        SubjectResponse firstResponse = SubjectResponse.builder().id(1).name("Bases de données").build();
-        SubjectResponse secondResponse = SubjectResponse.builder().id(2).name("Développement front-end").build();
+        SubjectResponse firstResponse = SubjectResponse.builder().id(1L).name("Bases de données").build();
+        SubjectResponse secondResponse = SubjectResponse.builder().id(2L).name("Développement front-end").build();
         Sort sort = Sort.by("name").ascending();
 
         when(subjectRepository.findAll(sort)).thenReturn(List.of(firstSubject, secondSubject));
@@ -74,7 +74,7 @@ class SubjectServiceTest {
     void shouldSubscribeAuthenticatedUserToSubject() {
         User user = User.builder().id(7L).build();
         Subject subject = Subject.builder().id(3L).name("Java").build();
-        SubjectResponse response = SubjectResponse.builder().id(3).name("Java").build();
+        SubjectResponse response = SubjectResponse.builder().id(3L).name("Java").build();
 
         when(userService.getAuthenticatedUser()).thenReturn(user);
         when(subjectRepository.findById(3L)).thenReturn(java.util.Optional.of(subject));
@@ -106,7 +106,7 @@ class SubjectServiceTest {
     void shouldUnsubscribeAuthenticatedUserFromSubject() {
         Subject subject = Subject.builder().id(3L).name("Java").build();
         User user = User.builder().id(7L).subjects(new java.util.ArrayList<>(List.of(subject))).build();
-        SubjectResponse response = SubjectResponse.builder().id(4).name("Spring").build();
+        SubjectResponse response = SubjectResponse.builder().id(4L).name("Spring").build();
 
         when(userService.getAuthenticatedUser()).thenReturn(user);
         when(subjectRepository.findById(3L)).thenReturn(java.util.Optional.of(subject));

@@ -17,6 +17,9 @@ spring:
     show-sql: true
   application:
     name: back
+springdoc:
+  swagger-ui:
+    path: /api/docs
 logging:
   level:
     org:

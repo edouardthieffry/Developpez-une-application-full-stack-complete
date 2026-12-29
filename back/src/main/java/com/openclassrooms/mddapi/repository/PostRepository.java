@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PostRepository extends JpaRepository<Post,Integer> {
+public interface PostRepository extends JpaRepository<Post,Long> {
     @Override
     @EntityGraph(attributePaths = {"author", "subject"})
     List<Post> findAll(Sort sort);
 
     @Override
     @EntityGraph(attributePaths = {"author", "subject"})
-    Optional<Post> findById(Integer id);
+    Optional<Post> findById(Long id);
 
     @EntityGraph(attributePaths = {"author", "subject"})
     List<Post> findBySubjectIn(List<Subject> subjects, Sort sort);
